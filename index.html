@@ -1,0 +1,555 @@
+<script>
+    // ভেরিয়েবল ডিক্লেয়ারেশন
+    let isTeacherView = false;
+    let notices = ["📢 সকল শিক্ষার্থীর ইউনিফর্ম পরতে হবে", "📝 বার্ষিক ক্রীড়া প্রতিযোগিতা", "📚 পরীক্ষার সময়সূচী প্রকাশিত হয়েছে", "🎉 বিজয় দিবস উদযাপন ১৬ই ডিসেম্বর"];
+    let classes = ['শিশু', '১ম', '২য়', '৩য়', '৪র্থ', '৫ম', '৬ষ্ঠ', '৭ম', '৮ম'];
+    let syllabus = [
+        { subject: 'বাংলা', date: '১ সেপ্টেম্বর' },
+        { subject: 'গণিত', date: '২ সেপ্টেম্বর' },
+        { subject: 'ইংরেজি', date: '৩ সেপ্টেম্বর' }
+    ];
+    let scoutPrograms = [
+        { program: 'স্কাউট ট্রেইনিং', date: '৫ সেপ্টেম্বর' },
+        { program: 'ক্যাম্প', date: '১০ সেপ্টেম্বর' }
+    ];
+    let holidays = [
+        { occasion: 'ঈদ', date: '২০ সেপ্টেম্বর' },
+        { occasion: 'বিজয় দিবস', date: '১৬ ডিসেম্বর' }
+    ];
+    let schoolPrograms = [
+        { program: 'বার্ষিক অনুষ্ঠান', date: '১৫ নভেম্বর' },
+        { program: 'সাংস্কৃতিক অনুষ্ঠান', date: '৫ ডিসেম্বর' }
+    ];
+    let teachers = [
+        { name: 'মোঃ আলী', phone: '01712345678' },
+        { name: 'ফাতিমা খাতুন', phone: '01887654321' }
+    ];
+    
+    // নতুন কোড: প্রতিটি ক্লাসের শিক্ষার্থী আলাদা করে রাখা
+    let classStudents = {};
+    classes.forEach(c => classStudents[c] = []);
+
+    // শুরুতে ডামি ডেটা যোগ করা হয়েছে
+    function generateDummyStudents() {
+        classes.forEach(cls => {
+            for (let i = 1; i <= 30; i++) {
+                classStudents[cls].push({ 
+                    name: cls + ' শিক্ষার্থী ' + i, 
+                    roll: i, 
+                    result: ['A+', 'A', 'B+', 'B', 'C'][Math.floor(Math.random() * 5)] 
+                });
+            }
+        });
+    }
+
+    // DOM লোড হওয়ার পর ফাংশনগুলো ইনিশিয়ালাইজ করুন
+    document.addEventListener('DOMContentLoaded', function() {
+        // ইভেন্ট লিসেনার সেট আপ
+        document.getElementById('studentView').addEventListener('click', () => toggleUserView(false));
+        document.getElementById('teacherView').addEventListener('click', () => toggleUserView(true));
+        
+        // তারিখ ও সময় আপডেট
+        updateDateTime();
+        setInterval(updateDateTime, 60000);
+        
+        // নোটিশ স্ক্রোল আপডেট
+        updateNoticeScroll();
+        
+        // শুরুতে শিক্ষার্থী মোড সেট করুন
+        toggleUserView(false);
+        
+        // নোটিশ যোগ করার বাটনের ইভেন্ট লিসেনার
+        document.getElementById('addNoticeBtn').addEventListener('click', () => {
+            if (!isTeacherView) return;
+            document.getElementById('noticeModal').style.display = 'flex';
+        });
+
+        // ডামি শিক্ষার্থী ডেটা তৈরি
+        generateDummyStudents();
+    });
+    
+    // তারিখ ও সময় আpডেট ফাংশন
+    function updateDateTime() {
+        const now = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+        document.getElementById('datetime').textContent = now.toLocaleDateString('bn-BD', options);
+    }
+    
+    // নোটিশ স্ক্রোল আপডেট ফাংশন
+    function updateNoticeScroll() {
+        document.getElementById('noticeScrollText').textContent = notices.join(' | ');
+    }
+    
+    // ইউজার ভিউ টগল ফাংশন
+    function toggleUserView(isTeacher) {
+        isTeacherView = isTeacher;
+        document.getElementById('studentView').classList.toggle('active', !isTeacher);
+        document.getElementById('teacherView').classList.toggle('active', isTeacher);
+        document.querySelectorAll('.edit-icon').forEach(icon => icon.style.display = isTeacher ? 'flex' : 'none');
+        document.getElementById('addNoticeBtn').style.display = isTeacher ? 'block' : 'none';
+    }
+    
+    // মোডাল সম্পর্কিত ফাংশন
+    function openModal(title, content) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalBody').innerHTML = content;
+        document.getElementById('modal').style.display = 'flex';
+    }
+    
+    function closeModal() {
+        document.getElementById('modal').style.display = 'none';
+    }
+    
+    // নোটিশ সম্পর্কিত ফাংশন
+    function closeNoticeModal() {
+        document.getElementById('noticeModal').style.display = 'none';
+        document.getElementById('newNotice').value = '';
+    }
+    
+    function addNewNotice() {
+        let n = document.getElementById('newNotice').value.trim();
+        if (n) {
+            notices.push(n);
+            updateNoticeScroll();
+            closeNoticeModal();
+            alert('নতুন নোটিশ যোগ করা হয়েছে!');
+        } else {
+            alert('দয়া করে একটি নোটিশ লিখুন!');
+        }
+    }
+    
+    // কার্ড ফাংশন
+    function openClassMenu() {
+        let content = '<ul class="class-list">';
+        classes.forEach(cls => {
+            content += `<li class="class-item" onclick="openClass('${cls}')">${cls} শ্রেণি <span class="student-count">${classStudents[cls].length} জন</span></li>`;
+        });
+        content += '</ul>';
+        if (isTeacherView) {
+            content += '<button class="btn" onclick="addNewClass()">নতুন শ্রেণি যোগ করুন</button>';
+        }
+        openModal('ক্লাস', content);
+    }
+    
+    function editClassMenu() {
+        let content = '<h3>শ্রেণি ব্যবস্থাপনা</h3>';
+        content += '<ul class="class-list">';
+        classes.forEach((cls, index) => {
+            content += `<li class="class-item">
+                ${cls} শ্রেণি
+                <div>
+                    <button class="btn btn-danger" onclick="deleteClass(${index})">মুছুন</button>
+                </div>
+            </li>`;
+        });
+        content += '</ul>';
+        content += '<div class="form-group">';
+        content += '<input type="text" id="newClassName" placeholder="নতুন শ্রেণির নাম">';
+        content += '</div>';
+        content += '<button class="btn" onclick="addNewClass()">শ্রেণি যোগ করুন</button>';
+        openModal('শ্রেণি ব্যবস্থাপনা', content);
+    }
+    
+    function addNewClass() {
+        if (!isTeacherView) return;
+        
+        let newClass = document.getElementById('newClassName') ? document.getElementById('newClassName').value.trim() : prompt('নতুন শ্রেণির নাম লিখুন:');
+        
+        if (newClass) {
+            classes.push(newClass);
+            classStudents[newClass] = [];
+            alert('নতুন শ্রেণি যোগ করা হয়েছে!');
+            openClassMenu();
+        }
+    }
+    
+    function deleteClass(index) {
+        if (!isTeacherView) return;
+        
+        if (confirm('আপনি কি এই শ্রেণিটি মুছে ফেলতে চান?')) {
+            const classToDelete = classes[index];
+            classes.splice(index, 1);
+            delete classStudents[classToDelete];
+            alert('শ্রেণিটি মুছে ফেলা হয়েছে!');
+            openClassMenu();
+        }
+    }
+
+    // নতুন কোড: openClass ফাংশন আপডেট করা হয়েছে
+    function openClass(cls) {
+        let students = classStudents[cls] || [];
+
+        let table = '<table class="student-table"><thead><tr><th>নাম</th><th>রোল</th><th>ফলাফল</th>';
+        if (isTeacherView) table += '<th>অপশন</th>';
+        table += '</tr></thead><tbody>';
+
+        students.forEach((s, index) => {
+            table += `<tr>
+                <td>${s.name}</td>
+                <td>${s.roll}</td>
+                <td>${s.result}</td>`;
+            if (isTeacherView) {
+                table += `<td><button class="btn btn-danger" onclick="removeStudent('${cls}', ${index})">রিমুভ</button></td>`;
+            }
+            table += '</tr>';
+        });
+
+        table += '</tbody></table>';
+
+        // শিক্ষক ভিউতে শিক্ষার্থী যোগের ফর্ম
+        if (isTeacherView) {
+            table += `
+                <div class="form-group">
+                    <input type="text" id="studentName" placeholder="শিক্ষার্থীর নাম">
+                    <input type="number" id="studentRoll" placeholder="রোল">
+                    <select id="studentResult">
+                        <option value="A+">A+</option>
+                        <option value="A">A</option>
+                        <option value="B+">B+</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                    </select>
+                </div>
+                <button class="btn btn-success" onclick="addNewStudent('${cls}')">শিক্ষার্থী যোগ করুন</button>
+            `;
+        }
+
+        openModal(cls + ' শ্রেণি', table);
+    }
+
+    // নতুন কোড: নতুন শিক্ষার্থী যোগ
+    function addNewStudent(cls) {
+        let name = document.getElementById('studentName').value.trim();
+        let roll = document.getElementById('studentRoll').value.trim();
+        let result = document.getElementById('studentResult').value;
+
+        if (!name || !roll) {
+            alert("নাম ও রোল পূরণ করুন!");
+            return;
+        }
+
+        classStudents[cls].push({ name, roll, result });
+        openClass(cls); // রিফ্রেশ
+    }
+
+    // নতুন কোড: শিক্ষার্থী রিমুভ
+    function removeStudent(cls, index) {
+        if (confirm("আপনি কি এই শিক্ষার্থী মুছে ফেলতে চান?")) {
+            classStudents[cls].splice(index, 1);
+            openClass(cls); // রিফ্রেশ
+        }
+    }
+
+    // বাকি ফাংশনগুলো অপরিবর্তিত থাকবে
+    function openSyllabus() {
+        let content = '<ul class="program-list">';
+        syllabus.forEach(item => {
+            content += `<li>${item.subject} - ${item.date}</li>`;
+        });
+        content += '</ul>';
+        if (isTeacherView) content += '<button class="btn" onclick="editSyllabus()">সিলেবাস সম্পাদনা করুন</button>';
+        openModal('পরীক্ষার সিলেবাস', content);
+    }
+    
+    function editSyllabus() {
+        let content = '<h3>সিলেবাস ব্যবস্থাপনা</h3>';
+        content += '<table class="teacher-table"><thead><tr><th>বিষয়</th><th>তারিখ</th><th>কার্যক্রম</th></tr></thead><tbody>';
+        syllabus.forEach((item, index) => {
+            content += `<tr>
+                <td>${item.subject}</td>
+                <td>${item.date}</td>
+                <td>
+                    <button class="btn btn-danger" onclick="deleteSyllabusItem(${index})">মুছুন</button>
+                </td>
+            </tr>`;
+        });
+        content += '</tbody></table>';
+        
+        content += '<h3>নতুন বিষয় যোগ করুন</h3>';
+        content += '<div class="form-group">';
+        content += '<label for="newSubject">বিষয়</label>';
+        content += '<input type="text" id="newSubject">';
+        content += '</div>';
+        content += '<div class="form-group">';
+        content += '<label for="newDate">তারিখ</label>';
+        content += '<input type="text" id="newDate">';
+        content += '</div>';
+        content += '<button class="btn" onclick="addNewSyllabusItem()">যোগ করুন</button>';
+        
+        openModal('সিলেবাস ব্যবস্থাপনা', content);
+    }
+    
+    function addNewSyllabusItem() {
+        let subject = document.getElementById('newSubject').value.trim();
+        let date = document.getElementById('newDate').value.trim();
+        
+        if (subject && date) {
+            syllabus.push({ subject, date });
+            alert('নতুন বিষয় যোগ করা হয়েছে!');
+            editSyllabus();
+        } else {
+            alert('দয়া করে বিষয় এবং তারিখ পূরণ করুন!');
+        }
+    }
+    
+    function deleteSyllabusItem(index) {
+        if (confirm('আপনি কি এই বিষয়টি মুছে ফেলতে চান?')) {
+            syllabus.splice(index, 1);
+            alert('বিষয়টি মুছে ফেলা হয়েছে!');
+            editSyllabus();
+        }
+    }
+    
+    function openResults() {
+        openClassMenu();
+    }
+    
+    function editResults() {
+        alert('ফলাফল ব্যবস্থাপনা শীঘ্রই আসছে...');
+    }
+    
+    function openScoutProgram() {
+        let content = '<ul class="program-list">';
+        scoutPrograms.forEach(item => {
+            content += `<li>${item.program} - ${item.date}</li>`;
+        });
+        content += '</ul>';
+        if (isTeacherView) content += '<button class="btn" onclick="editScoutProgram()">প্রোগ্রাম সম্পাদনা করুন</button>';
+        openModal('কাব স্কাউট প্রোগ্রাম', content);
+    }
+    
+    function editScoutProgram() {
+        let content = '<h3>স্কাউট প্রোগ্রাম ব্যবস্থাপনা</h3>';
+        content += '<table class="teacher-table"><thead><tr><th>প্রোগ্রাম</th><th>তারিখ</th><th>কার্যক্রম</th></tr></thead><tbody>';
+        scoutPrograms.forEach((item, index) => {
+            content += `<tr>
+                <td>${item.program}</td>
+                <td>${item.date}</td>
+                <td>
+                    <button class="btn btn-danger" onclick="deleteScoutProgram(${index})">মুছুন</button>
+                </td>
+            </tr>`;
+        });
+        content += '</tbody></table>';
+        
+        content += '<h3>নতুন প্রোগ্রাম যোগ করুন</h3>';
+        content += '<div class="form-group">';
+        content += '<label for="newProgram">প্রোগ্রাম</label>';
+        content += '<input type="text" id="newProgram">';
+        content += '</div>';
+        content += '<div class="form-group">';
+        content += '<label for="newProgramDate">তারিখ</label>';
+        content += '<input type="text" id="newProgramDate">';
+        content += '</div>';
+        content += '<button class="btn" onclick="addNewScoutProgram()">যোগ করুন</button>';
+        
+        openModal('স্কাউট প্রোগ্রাম ব্যবস্থাপনা', content);
+    }
+    
+    function addNewScoutProgram() {
+        let program = document.getElementById('newProgram').value.trim();
+        let date = document.getElementById('newProgramDate').value.trim();
+        
+        if (program && date) {
+            scoutPrograms.push({ program, date });
+            alert('নতুন প্রোগ্রাম যোগ করা হয়েছে!');
+            editScoutProgram();
+        } else {
+            alert('দয়া করে প্রোগ্রাম এবং তারিখ পূরণ করুন!');
+        }
+    }
+    
+    function deleteScoutProgram(index) {
+        if (confirm('আপনি কি এই প্রোগ্রামটি মুছে ফেলতে চান?')) {
+            scoutPrograms.splice(index, 1);
+            alert('প্রোগ্রামটি মুছে ফেলা হয়েছে!');
+            editScoutProgram();
+        }
+    }
+    
+    function openHolidays() {
+        let content = '<ul>';
+        holidays.forEach(item => {
+            content += `<li class="holiday-item">${item.occasion} - ${item.date}</li>`;
+        });
+        content += '</ul>';
+        if (isTeacherView) content += '<button class="btn" onclick="editHolidays()">ছুটি সম্পাদনা করুন</button>';
+        openModal('স্কুল বন্ধের তারিখ', content);
+    }
+    
+    function editHolidays() {
+        let content = '<h3>ছুটি ব্যবস্থাপনা</h3>';
+        content += '<table class="teacher-table"><thead><tr><th>অনুষ্ঠান</th><th>তারিখ</th><th>কার্যক্রম</th></tr></thead><tbody>';
+        holidays.forEach((item, index) => {
+            content += `<tr>
+                <td>${item.occasion}</td>
+                <td>${item.date}</td>
+                <td>
+                    <button class="btn btn-danger" onclick="deleteHoliday(${index})">মুছুন</button>
+                </td>
+            </tr>`;
+        });
+        content += '</tbody></table>';
+        
+        content += '<h3>নতুন ছুটি যোগ করুন</h3>';
+        content += '<div class="form-group">';
+        content += '<label for="newOccasion">অনুষ্ঠান</label>';
+        content += '<input type="text" id="newOccasion">';
+        content += '</div>';
+        content += '<div class="form-group">';
+        content += '<label for="newHolidayDate">তারিখ</label>';
+        content += '<input type="text" id="newHolidayDate">';
+        content += '</div>';
+        content += '<button class="btn" onclick="addNewHoliday()">যোগ করুন</button>';
+        
+        openModal('ছুটি ব্যবস্থাপনা', content);
+    }
+    
+    function addNewHoliday() {
+        let occasion = document.getElementById('newOccasion').value.trim();
+        let date = document.getElementById('newHolidayDate').value.trim();
+        
+        if (occasion && date) {
+            holidays.push({ occasion, date });
+            alert('নতুন ছুটি যোগ করা হয়েছে!');
+            editHolidays();
+        } else {
+            alert('দয়া করে অনুষ্ঠান এবং তারিখ পূরণ করুন!');
+        }
+    }
+    
+    function deleteHoliday(index) {
+        if (confirm('আপনি কি এই ছুটি মুছে ফেলতে চান?')) {
+            holidays.splice(index, 1);
+            alert('ছুটি মুছে ফেলা হয়েছে!');
+            editHolidays();
+        }
+    }
+    
+    function openSchoolProgram() {
+        let content = '<ul class="program-list">';
+        schoolPrograms.forEach(item => {
+            content += `<li>${item.program} - ${item.date}</li>`;
+        });
+        content += '</ul>';
+        if (isTeacherView) content += '<button class="btn" onclick="editSchoolProgram()">প্রোগ্রাম সম্পাদনা করুন</button>';
+        openModal('বিদ্যালয় প্রোগ্রাম', content);
+    }
+    
+    function editSchoolProgram() {
+        let content = '<h3>বিদ্যালয় প্রোগ্রাম ব্যবস্থাপনা</h3>';
+        content += '<table class="teacher-table"><thead><tr><th>প্রোগ্রাম</th><th>তারিখ</th><th>কার্যক্রম</th></tr></thead><tbody>';
+        schoolPrograms.forEach((item, index) => {
+            content += `<tr>
+                <td>${item.program}</td>
+                <td>${item.date}</td>
+                <td>
+                    <button class="btn btn-danger" onclick="deleteSchoolProgram(${index})">মুছুন</button>
+                </td>
+            </tr>`;
+        });
+        content += '</tbody></table>';
+        
+        content += '<h3>নতুন প্রোগ্রাম যোগ করুন</h3>';
+        content += '<div class="form-group">';
+        content += '<label for="newSchoolProgram">প্রোগ্রাম</label>';
+        content += '<input type="text" id="newSchoolProgram">';
+        content += '</div>';
+        content += '<div class="form-group">';
+        content += '<label for="newSchoolProgramDate">তারিখ</label>';
+        content += '<input type="text" id="newSchoolProgramDate">';
+        content += '</div>';
+        content += '<button class="btn" onclick="addNewSchoolProgram()">যোগ করুন</button>';
+        
+        openModal('বিদ্যালয় প্রোগ্রাম ব্যবস্থাপনা', content);
+    }
+    
+    function addNewSchoolProgram() {
+        let program = document.getElementById('newSchoolProgram').value.trim();
+        let date = document.getElementById('newSchoolProgramDate').value.trim();
+        
+        if (program && date) {
+            schoolPrograms.push({ program, date });
+            alert('নতুন প্রোগ্রাম যোগ করা হয়েছে!');
+            editSchoolProgram();
+        } else {
+            alert('দয়া করে প্রোগ্রাম এবং তারিখ পূরণ করুন!');
+        }
+    }
+    
+    function deleteSchoolProgram(index) {
+        if (confirm('আপনি কি এই প্রোগ্রামটি মুছে ফেলতে চান?')) {
+            schoolPrograms.splice(index, 1);
+            alert('প্রোগ্রামটি মুছে ফেলা হয়েছে!');
+            editSchoolProgram();
+        }
+    }
+    
+    function openTeachers() {
+        let table = '<table class="teacher-table"><thead><tr><th>নাম</th><th>ফোন</th></tr></thead><tbody>';
+        teachers.forEach(t => table += `<tr><td>${t.name}</td><td>${t.phone}</td></tr>`);
+        table += '</tbody></table>';
+        if (isTeacherView) table += '<button class="btn" onclick="editTeachers()">শিক্ষক ব্যবস্থাপনা</button>';
+        openModal('শিক্ষকের নম্বর', table);
+    }
+    
+    function editTeachers() {
+        let content = '<h3>শিক্ষক ব্যবস্থাপনা</h3>';
+        content += '<table class="teacher-table"><thead><tr><th>নাম</th><th>ফোন</th><th>কার্যক্রম</th></tr></thead><tbody>';
+        teachers.forEach((t, index) => {
+            content += `<tr>
+                <td>${t.name}</td>
+                <td>${t.phone}</td>
+                <td>
+                    <button class="btn btn-danger" onclick="deleteTeacher(${index})">মুছুন</button>
+                </td>
+            </tr>`;
+        });
+        content += '</tbody></table>';
+        
+        content += '<h3>নতুন শিক্ষক যোগ করুন</h3>';
+        content += '<div class="form-group">';
+        content += '<label for="newTeacherName">নাম</label>';
+        content += '<input type="text" id="newTeacherName">';
+        content += '</div>';
+        content += '<div class="form-group">';
+        content += '<label for="newTeacherPhone">ফোন</label>';
+        content += '<input type="text" id="newTeacherPhone">';
+        content += '</div>';
+        content += '<button class="btn" onclick="addNewTeacher()">যোগ করুন</button>';
+        
+        openModal('শিক্ষক ব্যবস্থাপনা', content);
+    }
+    
+    function addNewTeacher() {
+        let name = document.getElementById('newTeacherName').value.trim();
+        let phone = document.getElementById('newTeacherPhone').value.trim();
+        
+        if (name && phone) {
+            teachers.push({ name, phone });
+            alert('নতুন শিক্ষক যোগ করা হয়েছে!');
+            editTeachers();
+        } else {
+            alert('দয়া করে নাম এবং ফোন নম্বর পূরণ করুন!');
+        }
+    }
+    
+    function deleteTeacher(index) {
+        if (confirm('আপনি কি এই শিক্ষক মুছে ফেলতে চান?')) {
+            teachers.splice(index, 1);
+            alert('শিক্ষক মুছে ফেলা হয়েছে!');
+            editTeachers();
+        }
+    }
+    
+    function openComplaint() {
+        let content = '<form class="complaint-form"><input type="text" placeholder="নাম"><input type="text" placeholder="মোবাইল নম্বর"><textarea placeholder="অভিযোগ লিখুন"></textarea><button type="button" class="btn" onclick="alert(\'অভিযোগ জমা হয়েছে\')">জমা দিন</button></form>';
+        openModal('অভিযোগ প্রদান', content);
+    }
+    
+    function editComplaint() {
+        alert('অভিযোগ ব্যবস্থাপনা শীঘ্রই আসছে...');
+    }
+</script>
+</body>
+</html>
